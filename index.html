@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#173b35">
   <meta name="description" content="餐飲丙級學科練習站，提供職類練習、模擬測驗、錯題複習與學習紀錄。">
   <title>餐飲丙級學科練習站</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/app-icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="餐飲丙級">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -89,5 +94,10 @@
 
   <footer><span class="brand-mark small-mark">食</span><span>餐飲丙級學科練習站</span><span class="footer-dot">•</span><span>持續練習，穩穩前進。</span></footer>
   <script src="script.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+    }
+  </script>
 </body>
 </html>
