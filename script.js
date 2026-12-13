@@ -1,0 +1,149 @@
+const subjects = [
+  { id: "chinese", name: "中餐烹調丙級", desc: "食材處理・烹調知識", icon: "鍋" },
+  { id: "drink", name: "飲料調製丙級", desc: "飲品知識・調製技巧", icon: "杯" },
+  { id: "baking", name: "烘焙食品丙級", desc: "原料特性・烘焙概念", icon: "麥" },
+  { id: "service", name: "餐飲服務相關", desc: "服務流程・衛生安全", icon: "桌" }
+];
+
+// 原創示範題：不是官方學科題庫。正式題庫需另行匯入並核對版本。
+const questions = [
+  {id:"c1",subject:"chinese",q:"處理生食與熟食時，最重要的原則為何？",options:["使用相同砧板以節省時間","分開使用器具，避免交叉污染","先處理熟食再放置室溫","只要清洗刀具即可"],answer:1,explain:"生食與熟食應使用不同的砧板、刀具及容器，並妥善清潔消毒，以降低交叉污染風險。"},
+  {id:"c2",subject:"chinese",q:"烹調前清洗蔬菜，較適當的方式為何？",options:["以流動清水充分清洗","長時間浸泡即可","使用清潔劑清洗","只清洗外觀明顯髒污處"],answer:0,explain:"蔬菜應以流動清水充分清洗，並依食材特性處理，不應使用一般清潔劑清洗食物。"},
+  {id:"c3",subject:"chinese",q:"刀具使用完畢後，應如何處理？",options:["直接放入抽屜","以抹布擦過即可","清洗、消毒並妥善收納","浸泡在水槽中"],answer:2,explain:"刀具使用後應清洗並依規定消毒，乾燥後妥善收納，避免污染及意外。"},
+  {id:"d1",subject:"drink",q:"調製飲料前，工作人員首先應注意什麼？",options:["先裝飾杯口","確認手部清潔與器具衛生","先加入冰塊","先試喝原料"],answer:1,explain:"調製前應先做好個人衛生與器具清潔，確保飲品製作過程的衛生安全。"},
+  {id:"d2",subject:"drink",q:"使用量杯量取液體時，較適當的讀取方式為何？",options:["由上往下俯視","由下往上仰視","視線與液面刻度保持水平","任意角度皆可"],answer:2,explain:"讀取刻度時，視線應與液面保持水平，以減少視差造成的測量誤差。"},
+  {id:"d3",subject:"drink",q:"製作含有冰塊的飲品時，冰塊應如何處理？",options:["以手直接抓取","使用專用冰鏟或夾具","使用飲料杯舀取","放在工作檯上備用"],answer:1,explain:"應使用專用冰鏟或夾具取冰，避免手部直接接觸冰塊造成污染。"},
+  {id:"b1",subject:"baking",q:"烘焙配方中，秤量原料最重要的原則為何？",options:["依個人手感估計","使用適當秤具並準確秤量","所有原料都以量杯代替","先混合再估算重量"],answer:1,explain:"烘焙對原料比例較敏感，應使用適當秤具準確秤量，維持成品品質穩定。"},
+  {id:"b2",subject:"baking",q:"麵粉應如何保存較適當？",options:["置於潮濕處","開封後不需密封","存放於乾燥、陰涼且密封的環境","靠近爐台方便取用"],answer:2,explain:"麵粉應避免高溫、潮濕及異味，開封後密封並置於乾燥陰涼處。"},
+  {id:"b3",subject:"baking",q:"烤箱預熱的主要目的為何？",options:["讓烤盤變色","使烘烤環境達到設定溫度","讓麵糰快速發酵","減少原料重量"],answer:1,explain:"預熱可使烤箱達到配方所需溫度，讓產品在較穩定的條件下烘烤。"},
+  {id:"s1",subject:"service",q:"餐飲服務中，接獲顧客反映餐點有問題時，較適當的做法為何？",options:["立即與顧客爭辯","先聆聽並確認問題，再依流程處理","假裝沒有聽見","要求顧客自行找廚房"],answer:1,explain:"服務人員應保持禮貌，先聆聽並確認顧客需求，再依店內流程協助處理。"},
+  {id:"s2",subject:"service",q:"服務人員整理餐桌時，應優先注意什麼？",options:["只注意桌面外觀","確認餐具清潔並維持環境整潔","將所有餐具堆在桌邊","使用同一條抹布處理所有區域"],answer:1,explain:"餐桌整理應兼顧餐具清潔、桌面衛生及服務動線，並避免清潔工具造成交叉污染。"},
+  {id:"s3",subject:"service",q:"顧客尚未用餐完畢時，服務人員應如何處理餐盤？",options:["直接收走以加快翻桌","先觀察並適時詢問，不任意打斷","提醒顧客快點用餐","將餐盤移到桌子另一側"],answer:1,explain:"應尊重顧客用餐節奏，適時觀察並在適當時機詢問，避免未經確認就收走餐盤。"}
+];
+
+const storeKey = "culinaryQuizV1";
+let state = loadState();
+let currentPage = "home";
+let currentMode = "practice";
+let selectedSubject = "chinese";
+let activeQuestions = [];
+let questionIndex = 0;
+let selectedAnswer = null;
+let answered = false;
+let sessionCorrect = 0;
+let sessionDone = 0;
+
+function loadState(){
+  try{return JSON.parse(localStorage.getItem(storeKey)) || {answers:[],favorites:[],wrong:[]};}
+  catch{return {answers:[],favorites:[],wrong:[]};}
+}
+function saveState(){localStorage.setItem(storeKey,JSON.stringify(state));}
+function subjectName(id){return subjects.find(s=>s.id===id)?.name || "未分類";}
+function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function goPage(page){
+  currentPage=page;
+  document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id===page+"-page"));
+  document.querySelectorAll(".nav-link").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
+  if(page==="home")renderHome();
+  if(page==="records")renderRecords();
+  if(page==="practice")renderPractice();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderHome(){
+  const grid=document.getElementById("subject-grid");
+  grid.innerHTML=subjects.map(s=>`<button class="subject-card" data-subject="${s.id}"><span class="subject-symbol">${s.icon}</span><strong>${s.name}</strong><small>${s.desc}</small><span class="subject-arrow">↗</span></button>`).join("");
+  grid.querySelectorAll("[data-subject]").forEach(btn=>btn.addEventListener("click",()=>startForSubject(btn.dataset.subject)));
+  const total=state.answers.length, correct=state.answers.filter(a=>a.correct).length;
+  document.getElementById("home-answered").textContent=total;
+  document.getElementById("home-accuracy").textContent=total?Math.round(correct/total*100)+"%":"0%";
+  document.getElementById("home-favorites").textContent=state.favorites.length;
+}
+function startForSubject(id){selectedSubject=id;currentMode="practice";goPage("practice");document.getElementById("subject-select").value=id;setMode("practice");}
+function initPractice(){
+  const select=document.getElementById("subject-select");
+  select.innerHTML=subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
+  select.value=selectedSubject;
+  select.addEventListener("change",()=>{selectedSubject=select.value;beginSession();});
+  document.querySelectorAll(".mode-button").forEach(btn=>btn.addEventListener("click",()=>setMode(btn.dataset.mode)));
+}
+function setMode(mode){currentMode=mode;document.querySelectorAll(".mode-button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));beginSession();}
+function beginSession(){
+  const pool=questions.filter(q=>currentMode==="wrong"?state.wrong.includes(q.id):currentMode==="favorites"?state.favorites.includes(q.id):q.subject===selectedSubject);
+  activeQuestions=currentMode==="mock"?shuffle(pool).slice(0,10):shuffle(pool);
+  questionIndex=0;selectedAnswer=null;answered=false;sessionCorrect=0;sessionDone=0;
+  renderQuestion();
+}
+function renderPractice(){
+  if(!document.getElementById("subject-select").options.length)initPractice();
+  document.getElementById("subject-select").value=selectedSubject;
+  document.querySelectorAll(".mode-button").forEach(b=>b.classList.toggle("active",b.dataset.mode===currentMode));
+  if(!activeQuestions.length)beginSession();else renderQuestion();
+}
+function renderQuestion(){
+  const area=document.getElementById("quiz-area");
+  if(!activeQuestions.length){
+    const msg=currentMode==="wrong"?"目前沒有待複習的錯題。":"這個分類目前沒有可練習的題目。";
+    area.innerHTML=`<div class="empty-state"><strong>${msg}</strong><p>你可以切換其他職類或先完成幾題練習。</p><button class="primary-button" id="back-subject">回到職類練習</button></div>`;
+    document.getElementById("back-subject").onclick=()=>setMode("practice");return;
+  }
+  if(questionIndex>=activeQuestions.length){renderResult();return;}
+  const q=activeQuestions[questionIndex], total=activeQuestions.length;
+  const tag=currentMode==="mock"?"模擬測驗":currentMode==="wrong"?"錯題複習":currentMode==="favorites"?"收藏題目":"單題練習";
+  const favorite=state.favorites.includes(q.id);
+  area.innerHTML=`<article class="quiz-card">
+    <div class="quiz-top"><span class="question-tag">${tag} · ${subjectName(q.subject)}</span><span class="question-count">${questionIndex+1} / ${total}</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:${(questionIndex/total)*100}%"></div></div>
+    <h2 class="question-text">${q.q}</h2>
+    <div class="options">${q.options.map((opt,i)=>{let cls="";if(answered&&i===q.answer)cls="correct";else if(answered&&i===selectedAnswer&&i!==q.answer)cls="incorrect";return `<button class="option ${cls}" data-answer="${i}" ${answered?"disabled":""}><span class="option-letter">${"ABCD"[i]}</span><span>${opt}</span></button>`;}).join("")}</div>
+    ${answered?`<div class="explanation"><strong>${selectedAnswer===q.answer?"回答正確！":"再記住這個觀念"}</strong>${q.explain}</div>`:""}
+    <div class="quiz-actions"><button class="secondary-button ${favorite?"saved":""}" id="favorite-btn">${favorite?"★ 已收藏":"☆ 收藏題目"}</button>${answered?`<button class="primary-button" id="next-btn">${questionIndex===total-1?"查看結果":"下一題 →"}</button>`:"<span class='question-count'>選擇一個答案</span>"}</div>
+  </article>`;
+  area.querySelectorAll("[data-answer]").forEach(btn=>btn.addEventListener("click",()=>chooseAnswer(Number(btn.dataset.answer))));
+  document.getElementById("favorite-btn").onclick=()=>toggleFavorite(q.id);
+  if(answered)document.getElementById("next-btn").onclick=nextQuestion;
+}
+function chooseAnswer(index){
+  if(answered)return;
+  const q=activeQuestions[questionIndex];selectedAnswer=index;answered=true;
+  const correct=index===q.answer;
+  sessionDone++;if(correct)sessionCorrect++;
+  state.answers.push({id:q.id,subject:q.subject,correct,answer:index,at:new Date().toISOString()});
+  if(correct)state.wrong=state.wrong.filter(id=>id!==q.id);else if(!state.wrong.includes(q.id))state.wrong.push(q.id);
+  saveState();renderQuestion();
+}
+function nextQuestion(){questionIndex++;selectedAnswer=null;answered=false;renderQuestion();}
+function toggleFavorite(id){
+  if(state.favorites.includes(id))state.favorites=state.favorites.filter(x=>x!==id);else state.favorites.push(id);
+  saveState();renderQuestion();renderHome();
+}
+function renderResult(){
+  const area=document.getElementById("quiz-area"),percent=sessionDone?Math.round(sessionCorrect/sessionDone*100):0;
+  area.innerHTML=`<div class="result-card"><span class="eyebrow">SESSION COMPLETE</span><div class="result-score">${percent}<small style="font-size:20px">%</small></div><h2>本次練習完成</h2><p>答對 ${sessionCorrect} 題，共作答 ${sessionDone} 題。每次練習，都是往前一步。</p><button class="primary-button" id="retry-btn">再練習一次</button> <button class="secondary-button" id="records-btn">查看學習紀錄</button></div>`;
+  document.getElementById("retry-btn").onclick=()=>beginSession();
+  document.getElementById("records-btn").onclick=()=>goPage("records");
+}
+function renderRecords(){
+  const total=state.answers.length,correct=state.answers.filter(a=>a.correct).length;
+  document.getElementById("record-answered").textContent=total;
+  document.getElementById("record-accuracy").textContent=total?Math.round(correct/total*100)+"%":"0%";
+  document.getElementById("record-wrong").textContent=state.wrong.length;
+  document.getElementById("subject-records").innerHTML=subjects.map(s=>{
+    const list=state.answers.filter(a=>a.subject===s.id),good=list.filter(a=>a.correct).length,pct=list.length?Math.round(good/list.length*100):0;
+    return `<div class="subject-record"><span>${s.name}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="record-percent">${list.length?pct+"%":"—"}</span></div>`;
+  }).join("");
+  const recent=[...state.answers].reverse().slice(0,12);
+  document.getElementById("recent-records").innerHTML=recent.length?recent.map(a=>{
+    const q=questions.find(q=>q.id===a.id);
+    return `<div class="recent-item"><div>${q?.q||"題目"}<small>${subjectName(a.subject)} · ${new Date(a.at).toLocaleString("zh-TW",{dateStyle:"short",timeStyle:"short"})}</small></div><span class="${a.correct?"result-good":"result-bad"}">${a.correct?"答對":"答錯"}</span></div>`;
+  }).join(""):'<div class="empty-state"><strong>還沒有作答紀錄</strong><p>完成幾題練習後，這裡就會留下你的學習軌跡。</p></div>';
+}
+document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>goPage(btn.dataset.page)));
+document.getElementById("start-practice").addEventListener("click",()=>goPage("practice"));
+document.getElementById("clear-records").addEventListener("click",()=>{
+  if(confirm("確定要清除所有作答紀錄、錯題與收藏嗎？此操作無法復原。")){
+    state={answers:[],favorites:[],wrong:[]};saveState();renderRecords();renderHome();
+  }
+});
+initPractice();
+renderHome();
+renderRecords();
