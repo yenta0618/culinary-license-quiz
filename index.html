@@ -38,6 +38,7 @@
       </div>
 
       <div class="notice"><span class="notice-icon">i</span><div><strong>目前為網站初版</strong><p>下方題目為原創示範題，並非官方學科題庫。正式題庫匯入與逐題核對完成後，才會標示為官方題目。</p></div></div>
+      <div class="version-check-panel"><div><strong>APP 版本確認</strong><p id="version-status" aria-live="polite">尚未檢查版本，點擊右側按鈕確認。</p></div><button class="version-check-button" id="check-latest-version" type="button">檢查是否為最新版本</button></div>
 
       <div class="section-heading">
         <div><span class="eyebrow">CHOOSE YOUR SUBJECT</span><h2>選擇練習職類</h2></div>
@@ -124,11 +125,15 @@
         if (manual) {
           checkButton.disabled = true;
           checkButton.textContent = "檢查中…";
+          const status = document.getElementById("version-status");
+          if (status) status.textContent = "正在向網站確認最新版本…";
         }
         try {
           await registration.update();
           if (registration.waiting) {
             showUpdate(registration.waiting);
+            const status = document.getElementById("version-status");
+            if (status) status.textContent = "發現可用更新，請點擊「立即更新」。";
           } else if (manual) {
             const installing = registration.installing;
             if (installing) {
@@ -140,12 +145,18 @@
               });
               alert("已找到新版，正在下載。下載完成後會出現「立即更新」。");
             } else {
+              const status = document.getElementById("version-status");
+              if (status) status.textContent = "目前已是最新版本！";
               alert("目前已是最新版！");
             }
           }
         } catch (error) {
           console.warn("更新檢查失敗：", error);
-          if (manual) alert("暫時無法檢查更新，請確認網路連線後再試。");
+          if (manual) {
+            const status = document.getElementById("version-status");
+            if (status) status.textContent = "檢查失敗，請確認網路連線後重試。";
+            alert("暫時無法檢查更新，請確認網路連線後再試。");
+          }
         } finally {
           if (manual) {
             checkButton.disabled = false;
@@ -174,6 +185,7 @@
             });
           });
           checkButton.addEventListener("click", () => checkForUpdates(true));
+          document.getElementById("check-latest-version")?.addEventListener("click", () => checkForUpdates(true));
           await checkForUpdates(false);
         } catch (error) {
           console.warn("APP 更新服務啟動失敗：", error);
