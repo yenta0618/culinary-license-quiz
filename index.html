@@ -19,7 +19,7 @@
       <span class="brand-mark">食</span>
       <span><strong>餐飲丙級</strong><small>學科練習站</small></span>
     </a>
-    <button class="install-button" id="install-app" type="button"><span aria-hidden="true">↓</span> 安裝 APP</button>
+    <div class="topbar-actions"><button class="update-check-button" id="check-update" type="button">檢查更新</button><button class="install-button" id="install-app" type="button"><span aria-hidden="true">↓</span> 安裝 APP</button></div>
   </header>
 
   <main class="container">
@@ -102,9 +102,57 @@
   <script>
     if ("serviceWorker" in navigator) {
       let refreshing = false;
+      let registration = null;
+      let waitingWorker = null;
       const banner = document.getElementById("update-banner");
       const updateButton = document.getElementById("apply-update");
-      let waitingWorker = null;
+      const checkButton = document.getElementById("check-update");
+
+      function showUpdate(worker) {
+        if (!worker) return;
+        waitingWorker = worker;
+        banner.hidden = false;
+        updateButton.disabled = false;
+        updateButton.textContent = "立即更新";
+      }
+
+      async function checkForUpdates(manual = false) {
+        if (!registration) {
+          if (manual) alert("更新服務尚在啟動，請稍後再試。");
+          return;
+        }
+        if (manual) {
+          checkButton.disabled = true;
+          checkButton.textContent = "檢查中…";
+        }
+        try {
+          await registration.update();
+          if (registration.waiting) {
+            showUpdate(registration.waiting);
+          } else if (manual) {
+            const installing = registration.installing;
+            if (installing) {
+              installing.addEventListener("statechange", function onState() {
+                if (installing.state === "installed" && registration.waiting) {
+                  showUpdate(registration.waiting);
+                  installing.removeEventListener("statechange", onState);
+                }
+              });
+              alert("已找到新版，正在下載。下載完成後會出現「立即更新」。");
+            } else {
+              alert("目前已是最新版！");
+            }
+          }
+        } catch (error) {
+          console.warn("更新檢查失敗：", error);
+          if (manual) alert("暫時無法檢查更新，請確認網路連線後再試。");
+        } finally {
+          if (manual) {
+            checkButton.disabled = false;
+            checkButton.textContent = "檢查更新";
+          }
+        }
+      }
 
       navigator.serviceWorker.addEventListener("controllerchange", () => {
         if (refreshing) return;
@@ -114,35 +162,33 @@
 
       window.addEventListener("load", async () => {
         try {
-          const registration = await navigator.serviceWorker.register("./service-worker.js");
-
-          const showUpdate = () => {
-            if (!registration.waiting) return;
-            waitingWorker = registration.waiting;
-            banner.hidden = false;
-          };
-
+          registration = await navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" });
+          if (registration.waiting) showUpdate(registration.waiting);
           registration.addEventListener("updatefound", () => {
             const installing = registration.installing;
             if (!installing) return;
             installing.addEventListener("statechange", () => {
-              if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdate();
+              if (installing.state === "installed" && navigator.serviceWorker.controller) {
+                showUpdate(registration.waiting || installing);
+              }
             });
           });
-
-          showUpdate();
-          await registration.update();
-          showUpdate();
-
-          updateButton.addEventListener("click", () => {
-            if (!waitingWorker) return;
-            updateButton.disabled = true;
-            updateButton.textContent = "更新中…";
-            waitingWorker.postMessage({ type: "SKIP_WAITING" });
-          });
+          checkButton.addEventListener("click", () => checkForUpdates(true));
+          await checkForUpdates(false);
         } catch (error) {
-          console.warn("APP 更新檢查暫時無法完成：", error);
+          console.warn("APP 更新服務啟動失敗：", error);
+          checkButton.addEventListener("click", () => alert("更新服務目前無法啟動，請重新整理網頁後再試。"));
         }
+      });
+
+      updateButton.addEventListener("click", () => {
+        if (!waitingWorker) {
+          checkForUpdates(true);
+          return;
+        }
+        updateButton.disabled = true;
+        updateButton.textContent = "更新中…";
+        waitingWorker.postMessage({ type: "SKIP_WAITING" });
       });
     }
   </script>
