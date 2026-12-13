@@ -19,11 +19,6 @@
       <span class="brand-mark">食</span>
       <span><strong>餐飲丙級</strong><small>學科練習站</small></span>
     </a>
-    <nav class="main-nav" aria-label="主要導覽">
-      <button class="nav-link active" data-page="home">首頁</button>
-      <button class="nav-link" data-page="practice">題目練習</button>
-      <button class="nav-link" data-page="records">學習紀錄</button>
-    </nav>
     <button class="install-button" id="install-app" type="button"><span aria-hidden="true">↓</span> 安裝 APP</button>
   </header>
 
@@ -93,11 +88,60 @@
     </section>
   </main>
 
+  <nav class="bottom-nav" aria-label="主要導覽">
+    <button class="nav-link bottom-nav-link active" data-page="home" type="button"><span class="bottom-nav-icon">⌂</span><span>首頁</span></button>
+    <button class="nav-link bottom-nav-link" data-page="practice" type="button"><span class="bottom-nav-icon">✎</span><span>題目練習</span></button>
+    <button class="nav-link bottom-nav-link" data-page="records" type="button"><span class="bottom-nav-icon">▤</span><span>學習紀錄</span></button>
+  </nav>
+  <div class="update-banner" id="update-banner" role="status" aria-live="polite" hidden>
+    <div><strong>發現新版本</strong><small>更新後即可使用最新功能，學習紀錄會保留。</small></div>
+    <button id="apply-update" type="button">立即更新</button>
+  </div>
   <footer><span class="brand-mark small-mark">食</span><span>餐飲丙級學科練習站</span><span class="footer-dot">•</span><span>持續練習，穩穩前進。</span></footer>
   <script src="script.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+      let refreshing = false;
+      const banner = document.getElementById("update-banner");
+      const updateButton = document.getElementById("apply-update");
+      let waitingWorker = null;
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      window.addEventListener("load", async () => {
+        try {
+          const registration = await navigator.serviceWorker.register("./service-worker.js");
+          await registration.update();
+
+          const showUpdate = () => {
+            if (!registration.waiting) return;
+            waitingWorker = registration.waiting;
+            banner.hidden = false;
+          };
+
+          showUpdate();
+          registration.addEventListener("updatefound", () => {
+            const installing = registration.installing;
+            if (!installing) return;
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdate();
+            });
+          });
+
+          updateButton.addEventListener("click", () => {
+            if (!waitingWorker) return;
+            updateButton.disabled = true;
+            updateButton.textContent = "更新中…";
+            waitingWorker.postMessage({ type: "SKIP_WAITING" });
+          });
+        } catch (error) {
+          console.warn("APP 更新檢查暫時無法完成：", error);
+        }
+      });
     }
   </script>
 </body>
