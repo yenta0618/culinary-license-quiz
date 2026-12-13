@@ -32,6 +32,7 @@ let selectedAnswer = null;
 let answered = false;
 let sessionCorrect = 0;
 let sessionDone = 0;
+let deferredInstallPrompt = null;
 
 function loadState(){
   try{return JSON.parse(localStorage.getItem(storeKey)) || {answers:[],favorites:[],wrong:[]};}
@@ -144,6 +145,46 @@ document.getElementById("clear-records").addEventListener("click",()=>{
     state={answers:[],favorites:[],wrong:[]};saveState();renderRecords();renderHome();
   }
 });
+const installButton = document.getElementById("install-app");
+const isIOSDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton?.classList.add("install-ready");
+  if (installButton) installButton.innerHTML = '<span aria-hidden="true">↓</span> 下載 APP';
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  if (installButton) {
+    installButton.textContent = "已安裝 APP";
+    installButton.classList.remove("install-ready");
+    installButton.disabled = true;
+  }
+});
+
+installButton?.addEventListener("click", async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice?.outcome === "accepted") {
+      installButton.textContent = "安裝中…";
+    }
+    deferredInstallPrompt = null;
+    return;
+  }
+
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone) {
+    alert("APP 已經安裝在這台裝置上了！");
+  } else if (isIOSDevice) {
+    alert("在 iPhone／iPad 安裝：\n1. 使用 Safari 開啟本網站\n2. 點選下方「分享」按鈕\n3. 選擇「加入主畫面」\n4. 點選「加入」即可。");
+  } else {
+    alert("目前瀏覽器尚未提供直接安裝功能。\n請使用 Chrome 或 Edge 開啟本網站，再從瀏覽器選單選擇「安裝應用程式」或「加到主畫面」。");
+  }
+});
+
 initPractice();
 renderHome();
 renderRecords();
