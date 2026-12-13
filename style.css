@@ -72,3 +72,14 @@ footer{margin-bottom:calc(4px + env(safe-area-inset-bottom))}
 .error-bar{height:100%;background:#d58b79}
 .no-subject-data{display:block;margin-top:9px;color:#9aa29d;font-size:10px}
 @media(max-width:560px){.subject-records{grid-template-columns:1fr}.subject-record-card{padding:14px}}
+
+
+/* APP 版本檢查區 */
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.update-check-button,.version-check-button{border:1px solid #cbd9d0;background:#edf4ef;color:var(--green);border-radius:9px;padding:9px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.update-check-button:hover,.version-check-button:hover{background:#dfeae2}
+.update-check-button:disabled,.version-check-button:disabled{opacity:.65;cursor:wait}
+.version-check-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 18px;margin:22px 0 42px}
+.version-check-panel strong{display:block;color:var(--green);font-size:14px}
+.version-check-panel p{margin:3px 0 0;color:var(--muted);font-size:12px}
+@media(max-width:560px){.topbar-actions{gap:5px}.update-check-button{padding:8px 9px;font-size:10px}.install-button{padding:8px 9px;font-size:10px}.version-check-panel{align-items:flex-start;flex-direction:column}.version-check-button{width:100%}}
