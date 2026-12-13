@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173b35">
+  <meta name="description" content="餐飲丙級學科練習站，提供職類練習、模擬測驗、錯題複習與學習紀錄。">
+  <title>餐飲丙級學科練習站</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" data-page="home" aria-label="回到首頁">
+      <span class="brand-mark">食</span>
+      <span><strong>餐飲丙級</strong><small>學科練習站</small></span>
+    </a>
+    <nav class="main-nav" aria-label="主要導覽">
+      <button class="nav-link active" data-page="home">首頁</button>
+      <button class="nav-link" data-page="practice">題目練習</button>
+      <button class="nav-link" data-page="records">學習紀錄</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="home-page" class="page active">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">CULINARY LICENSE STUDY</span>
+          <h1>把每一次練習，<br><em>變成考場上的底氣。</em></h1>
+          <p>依照職類練習、整理錯題，讓準備證照更有方向。</p>
+          <button class="button button-light" id="start-practice">開始練習 <span>→</span></button>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="plate"><span>✦</span><b>學</b><i>✦</i></div>
+          <div class="art-note">PRACTICE<br>WITH PURPOSE</div>
+        </div>
+      </div>
+
+      <div class="notice"><span class="notice-icon">i</span><div><strong>目前為網站初版</strong><p>下方題目為原創示範題，並非官方學科題庫。正式題庫匯入與逐題核對完成後，才會標示為官方題目。</p></div></div>
+
+      <div class="section-heading">
+        <div><span class="eyebrow">CHOOSE YOUR SUBJECT</span><h2>選擇練習職類</h2></div>
+        <span class="muted">先選一科，開始累積實力</span>
+      </div>
+      <div class="subject-grid" id="subject-grid"></div>
+
+      <div class="section-heading record-heading">
+        <div><span class="eyebrow">YOUR PROGRESS</span><h2>今日學習概況</h2></div>
+        <button class="text-button" data-page="records">查看紀錄 →</button>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-icon">✓</span><span class="stat-label">累計作答</span><strong id="home-answered">0</strong><small>題</small></article>
+        <article class="stat-card"><span class="stat-icon">◎</span><span class="stat-label">答題正確率</span><strong id="home-accuracy">0%</strong><small>持續練習中</small></article>
+        <article class="stat-card"><span class="stat-icon">☆</span><span class="stat-label">收藏題目</span><strong id="home-favorites">0</strong><small>題</small></article>
+      </div>
+    </section>
+
+    <section id="practice-page" class="page">
+      <div class="page-intro"><span class="eyebrow">LET'S PRACTICE</span><h1>題目練習</h1><p>選擇職類與練習方式，照自己的步調前進。</p></div>
+      <div class="practice-toolbar">
+        <label>練習職類<select id="subject-select"></select></label>
+        <div class="mode-switch" role="group" aria-label="練習模式">
+          <button class="mode-button active" data-mode="practice">單題練習</button>
+          <button class="mode-button" data-mode="mock">10 題模擬測驗</button>
+          <button class="mode-button" data-mode="wrong">錯題複習</button>
+          <button class="mode-button" data-mode="favorites">收藏題目</button>
+        </div>
+      </div>
+      <div id="quiz-area"></div>
+    </section>
+
+    <section id="records-page" class="page">
+      <div class="page-intro"><span class="eyebrow">KEEP MOVING FORWARD</span><h1>學習紀錄</h1><p>每一次作答都算數，回頭看看自己的進步。</p></div>
+      <div class="stats-grid record-stats">
+        <article class="stat-card"><span class="stat-icon">✓</span><span class="stat-label">累計作答</span><strong id="record-answered">0</strong><small>題</small></article>
+        <article class="stat-card"><span class="stat-icon">◎</span><span class="stat-label">答題正確率</span><strong id="record-accuracy">0%</strong><small>整體表現</small></article>
+        <article class="stat-card"><span class="stat-icon">✕</span><span class="stat-label">待複習錯題</span><strong id="record-wrong">0</strong><small>題</small></article>
+      </div>
+      <div class="record-panel">
+        <div class="panel-heading"><div><span class="eyebrow">BY SUBJECT</span><h2>各職類練習狀況</h2></div></div>
+        <div id="subject-records" class="subject-records"></div>
+      </div>
+      <div class="record-panel">
+        <div class="panel-heading"><div><span class="eyebrow">RECENT ACTIVITY</span><h2>最近作答</h2></div><button id="clear-records" class="text-button danger-text">清除紀錄</button></div>
+        <div id="recent-records"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span class="brand-mark small-mark">食</span><span>餐飲丙級學科練習站</span><span class="footer-dot">•</span><span>持續練習，穩穩前進。</span></footer>
+  <script src="script.js"></script>
+</body>
+</html>
