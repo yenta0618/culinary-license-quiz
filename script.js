@@ -126,11 +126,26 @@ function renderResult(){
 function renderRecords(){
   const total=state.answers.length,correct=state.answers.filter(a=>a.correct).length;
   document.getElementById("record-answered").textContent=total;
-  document.getElementById("record-accuracy").textContent=total?Math.round(correct/total*100)+"%":"0%";
+  document.getElementById("record-subject-count").textContent=subjects.filter(s=>state.answers.some(a=>a.subject===s.id)).length;
   document.getElementById("record-wrong").textContent=state.wrong.length;
   document.getElementById("subject-records").innerHTML=subjects.map(s=>{
-    const list=state.answers.filter(a=>a.subject===s.id),good=list.filter(a=>a.correct).length,pct=list.length?Math.round(good/list.length*100):0;
-    return `<div class="subject-record"><span>${s.name}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="record-percent">${list.length?pct+"%":"—"}</span></div>`;
+    const list=state.answers.filter(a=>a.subject===s.id);
+    const good=list.filter(a=>a.correct).length;
+    const bad=list.length-good;
+    const accuracy=list.length?Math.round(good/list.length*100):0;
+    const errorRate=list.length?100-accuracy:0;
+    return `<article class="subject-record-card">
+      <div class="subject-record-heading"><strong>${s.name}</strong><span>${list.length} 次作答</span></div>
+      <div class="subject-rate-grid">
+        <div class="rate-item"><span>正確率</span><strong class="accuracy-rate">${list.length?accuracy+"%":"—"}</strong><small>答對 ${good} 次</small></div>
+        <div class="rate-item"><span>錯誤率</span><strong class="error-rate">${list.length?errorRate+"%":"—"}</strong><small>答錯 ${bad} 次</small></div>
+      </div>
+      <div class="rate-bars" aria-label="正確率與錯誤率">
+        <div class="accuracy-bar" style="width:${accuracy}%"></div>
+        <div class="error-bar" style="width:${errorRate}%"></div>
+      </div>
+      ${list.length?"":'<small class="no-subject-data">尚無此職類的作答紀錄</small>'}
+    </article>`;
   }).join("");
   const recent=[...state.answers].reverse().slice(0,12);
   document.getElementById("recent-records").innerHTML=recent.length?recent.map(a=>{
