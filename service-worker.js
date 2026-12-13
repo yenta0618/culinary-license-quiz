@@ -1,4 +1,4 @@
-const CACHE_NAME = "culinary-quiz-v1";
+const CACHE_NAME = "culinary-quiz-v2";
 const APP_FILES = [
   "./",
   "./index.html",
