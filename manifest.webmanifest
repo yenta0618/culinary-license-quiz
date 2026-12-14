@@ -4,7 +4,7 @@
   "short_name": "餐飲丙級",
   "description": "中餐烹調葷食丙級學科練習與學習紀錄",
   "lang": "zh-TW",
-  "start_url": "./",
+  "start_url": "./?app=6",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -12,8 +12,9 @@
   "theme_color": "#173b35",
   "icons": [
     {
-      "src": "icons/app-icon.svg",
-      "sizes": "any",
+      "src": "icons/app-icon-v2.svg",
+      "sizes": "512x512",
+      "purpose": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
