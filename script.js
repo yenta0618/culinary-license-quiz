@@ -47,8 +47,14 @@ function goPage(page){
   document.querySelectorAll(".nav-link").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
   if(page==="home")renderHome();
   if(page==="records")renderRecords();
+  if(page==="subjects")renderSubjects();
   if(page==="practice")renderPractice();
   window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderSubjects(){
+  const grid=document.getElementById("subject-choice-grid");
+  grid.innerHTML=subjects.map(s=>'<button class="subject-card" data-subject-choice="'+s.id+'"><span class="subject-symbol">'+s.icon+'</span><strong>'+s.name+'</strong><small>'+s.desc+'</small><span class="subject-arrow">進入練習 →</span></button>').join("");
+  grid.querySelectorAll("[data-subject-choice]").forEach(btn=>btn.addEventListener("click",()=>startForSubject(btn.dataset.subjectChoice)));
 }
 function renderHome(){
   const grid=document.getElementById("subject-grid");
@@ -59,24 +65,35 @@ function renderHome(){
   document.getElementById("home-accuracy").textContent=total?Math.round(correct/total*100)+"%":"0%";
   document.getElementById("home-favorites").textContent=state.favorites.length;
 }
-function startForSubject(id){selectedSubject=id;currentMode="practice";goPage("practice");document.getElementById("subject-select").value=id;setMode("practice");}
+function startForSubject(id){selectedSubject=id;currentMode="practice";goPage("practice");setMode("practice");}
 function initPractice(){
-  const select=document.getElementById("subject-select");
-  select.innerHTML=subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
-  select.value=selectedSubject;
-  select.addEventListener("change",()=>{selectedSubject=select.value;beginSession();});
   document.querySelectorAll(".mode-button").forEach(btn=>btn.addEventListener("click",()=>setMode(btn.dataset.mode)));
+  document.getElementById("back-to-subjects")?.addEventListener("click",()=>goPage("subjects"));
 }
 function setMode(mode){currentMode=mode;document.querySelectorAll(".mode-button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));beginSession();}
 function beginSession(){
-  const pool=questions.filter(q=>currentMode==="wrong"?state.wrong.includes(q.id):currentMode==="favorites"?state.favorites.includes(q.id):q.subject===selectedSubject);
-  activeQuestions=currentMode==="mock"?shuffle(pool).slice(0,10):shuffle(pool);
+  if(currentMode==="mock80"){
+    const commonGroups=["90006","90007","90008","90009","90010"];
+    const professional=questions.filter(q=>q.subject===selectedSubject && q.group==="professional");
+    const common=commonGroups.map(group=>questions.filter(q=>q.group===group));
+    const enough=professional.length>=48 && common.slice(0,4).every(list=>list.length>=4) && common[4].length>=16;
+    if(!enough){activeQuestions=[];renderMockUnavailable();return;}
+    activeQuestions=[...shuffle(professional).slice(0,48),...common.slice(0,4).flatMap(list=>shuffle(list).slice(0,4)),...shuffle(common[4]).slice(0,16)];
+    activeQuestions=shuffle(activeQuestions);
+  }else{
+    const pool=questions.filter(q=>currentMode==="wrong"?state.wrong.includes(q.id):currentMode==="favorites"?state.favorites.includes(q.id):q.subject===selectedSubject);
+    activeQuestions=currentMode==="mock"?shuffle(pool).slice(0,10):shuffle(pool);
+  }
   questionIndex=0;selectedAnswer=null;answered=false;sessionCorrect=0;sessionDone=0;
   renderQuestion();
 }
+function renderMockUnavailable(){
+  const area=document.getElementById("quiz-area");
+  area.innerHTML='<div class="empty-state mock-unavailable"><strong>80 題模擬考題庫尚未備齊</strong><p>正式比例需要 48 題職類專業題、90006～90009 各 4 題，以及 90010 食品安全衛生及營養 16 題。目前網站仍是少量原創示範題，不能用重複題目湊成 80 題，也不會冒充官方題庫。</p><p>題庫補齊並核對後，這裡就能開始完整 80 題測驗。</p><button class="primary-button" id="back-subject">返回題目練習</button></div>';
+  document.getElementById("back-subject").onclick=()=>setMode("practice");
+}
 function renderPractice(){
-  if(!document.getElementById("subject-select").options.length)initPractice();
-  document.getElementById("subject-select").value=selectedSubject;
+  document.getElementById("practice-subtitle").textContent=subjectName(selectedSubject)+"・選擇練習模式";
   document.querySelectorAll(".mode-button").forEach(b=>b.classList.toggle("active",b.dataset.mode===currentMode));
   if(!activeQuestions.length)beginSession();else renderQuestion();
 }
@@ -89,7 +106,7 @@ function renderQuestion(){
   }
   if(questionIndex>=activeQuestions.length){renderResult();return;}
   const q=activeQuestions[questionIndex], total=activeQuestions.length;
-  const tag=currentMode==="mock"?"模擬測驗":currentMode==="wrong"?"錯題複習":currentMode==="favorites"?"收藏題目":"單題練習";
+  const tag=currentMode==="mock80"?"80 題丙級模擬考":currentMode==="mock"?"10 題練習測驗":currentMode==="wrong"?"錯題複習":currentMode==="favorites"?"收藏題目":"單題練習";
   const favorite=state.favorites.includes(q.id);
   area.innerHTML=`<article class="quiz-card">
     <div class="quiz-top"><span class="question-tag">${tag} · ${subjectName(q.subject)}</span><span class="question-count">${questionIndex+1} / ${total}</span></div>
@@ -154,7 +171,7 @@ function renderRecords(){
   }).join(""):'<div class="empty-state"><strong>還沒有作答紀錄</strong><p>完成幾題練習後，這裡就會留下你的學習軌跡。</p></div>';
 }
 document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>goPage(btn.dataset.page)));
-document.getElementById("start-practice").addEventListener("click",()=>goPage("practice"));
+document.getElementById("start-practice").addEventListener("click",()=>goPage("subjects"));
 document.getElementById("clear-records").addEventListener("click",()=>{
   if(confirm("確定要清除所有作答紀錄、錯題與收藏嗎？此操作無法復原。")){
     state={answers:[],favorites:[],wrong:[]};saveState();renderRecords();renderHome();
@@ -202,4 +219,5 @@ installButton?.addEventListener("click", async () => {
 
 initPractice();
 renderHome();
+renderSubjects();
 renderRecords();
