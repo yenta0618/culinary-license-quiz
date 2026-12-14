@@ -53,12 +53,12 @@ function goPage(page){
 }
 function renderSubjects(){
   const grid=document.getElementById("subject-choice-grid");
-  grid.innerHTML=subjects.map(s=>'<button class="subject-card" data-subject-choice="'+s.id+'"><span class="subject-symbol">'+s.icon+'</span><strong>'+s.name+'</strong><small>'+s.desc+'</small><span class="subject-arrow">進入練習 →</span></button>').join("");
+  grid.innerHTML=subjects.map(s=>'<button class="subject-card subject-choice-card" data-subject-choice="'+s.id+'"><span class="subject-card-top"><span class="subject-symbol">'+s.icon+'</span><span class="subject-arrow">進入練習 →</span></span><strong>'+s.name+'</strong><small>'+s.desc+'</small></button>').join("");
   grid.querySelectorAll("[data-subject-choice]").forEach(btn=>btn.addEventListener("click",()=>startForSubject(btn.dataset.subjectChoice)));
 }
 function renderHome(){
   const grid=document.getElementById("subject-grid");
-  grid.innerHTML=subjects.map(s=>`<button class="subject-card" data-subject="${s.id}"><span class="subject-symbol">${s.icon}</span><strong>${s.name}</strong><small>${s.desc}</small><span class="subject-arrow">↗</span></button>`).join("");
+  grid.innerHTML=subjects.map(s=>`<button class="subject-card" data-subject="${s.id}"><span class="subject-card-top"><span class="subject-symbol">${s.icon}</span><span class="subject-arrow">↗</span></span><strong>${s.name}</strong><small>${s.desc}</small></button>`).join("");
   grid.querySelectorAll("[data-subject]").forEach(btn=>btn.addEventListener("click",()=>startForSubject(btn.dataset.subject)));
   const total=state.answers.length, correct=state.answers.filter(a=>a.correct).length;
   document.getElementById("home-answered").textContent=total;
