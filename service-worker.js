@@ -1,5 +1,5 @@
-const CACHE_NAME = "culinary-quiz-v5";
-const APP_FILES = ["./","./index.html","./style.css","./script.js","./manifest.webmanifest","./icons/app-icon.svg"];
+const CACHE_NAME = "culinary-quiz-v6";
+const APP_FILES = ["./","./index.html","./style.css","./script.js","./manifest.webmanifest","./icons/app-icon-v2.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
