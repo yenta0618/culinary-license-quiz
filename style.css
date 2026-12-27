@@ -37,7 +37,7 @@ footer{border-top:1px solid var(--line);padding:22px 28px;display:flex;justify-c
 
 /* APP 底部導覽列 */
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);padding:8px max(18px,calc((100vw - 520px)/2)) calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(27,53,45,.07);backdrop-filter:blur(14px)}
-.bottom-nav-link{border:0;background:transparent;color:#87918a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;font-size:11px;font-weight:600}
+.bottom-nav-link{border:0;background:transparent;color:#87918a;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:8px 3px;font-size:11px;font-weight:600;white-space:nowrap;min-width:0}
 .bottom-nav-link.active{color:var(--green)}
 .bottom-nav-link.active:after{display:none}
 .bottom-nav-icon{font-size:21px;line-height:1.2}
@@ -128,3 +128,6 @@ footer{margin-bottom:calc(4px + env(safe-area-inset-bottom))}
 .system-update-control .version-check-button{flex-shrink:0}
 .bottom-nav{grid-template-columns:repeat(4,1fr)}
 @media(max-width:560px){.system-card{padding:19px 16px}.system-brand img{width:50px;height:50px}.system-update-control{align-items:stretch;flex-direction:column}.system-update-control .version-check-button{width:100%}.bottom-nav-link{font-size:10px;padding-left:3px;padding-right:3px}.bottom-nav-icon{font-size:19px}}
+
+/* 手機底部導覽維持單列橫向，不讓圖示與文字上下堆疊 */
+@media(max-width:560px){.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr));padding-left:8px;padding-right:8px}.bottom-nav-link{flex-direction:row;gap:4px;font-size:10px;padding:9px 1px;white-space:nowrap}.bottom-nav-icon{font-size:16px;line-height:1}}
