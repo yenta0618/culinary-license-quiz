@@ -21,8 +21,8 @@ const demoQuestions = [
   {id:"s3",subject:"service",q:"顧客尚未用餐完畢時，服務人員應如何處理餐盤？",options:["直接收走以加快翻桌","先觀察並適時詢問，不任意打斷","提醒顧客快點用餐","將餐盤移到桌子另一側"],answer:1,explain:"應尊重顧客用餐節奏，適時觀察並在適當時機詢問，避免未經確認就收走餐盤。"}
 ];
 
-// 中餐與飲料調製使用官方題庫；其餘職類待補正式題庫。
-const questions = [...demoQuestions.filter(q => !["chinese", "drink"].includes(q.subject)), ...officialQuestionBank];
+// 所有正式練習題均使用已匯入的官方題庫；其餘職類待使用者補件後再開放。
+const questions = officialQuestionBank;
 
 const storeKey = "culinaryQuizV1";
 let state = loadState();
