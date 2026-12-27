@@ -170,7 +170,10 @@ function renderRecords(){
   const recent=[...state.answers].reverse().slice(0,12);
   document.getElementById("recent-records").innerHTML=recent.length?recent.map(a=>{
     const q=questions.find(q=>q.id===a.id);
-    return `<div class="recent-item"><div>${q?.q||"題目"}<small>${subjectName(a.subject)} · ${new Date(a.at).toLocaleString("zh-TW",{dateStyle:"short",timeStyle:"short"})}</small></div><span class="${a.correct?"result-good":"result-bad"}">${a.correct?"答對":"答錯"}</span></div>`;
+    const itemLabel=q?.sourceGroup && q?.sourceNumber
+      ? `${q.sourceGroup}・第 ${q.sourceNumber} 題`
+      : q?.id ? `題目編號：${q.id}` : "題目來源資訊未提供";
+    return `<div class="recent-item"><div>${q?.q||"題目"}<small>${subjectName(a.subject)} · ${itemLabel} · ${new Date(a.at).toLocaleString("zh-TW",{dateStyle:"short",timeStyle:"short"})}</small></div><span class="${a.correct?"result-good":"result-bad"}">${a.correct?"答對":"答錯"}</span></div>`;
   }).join(""):'<div class="empty-state"><strong>還沒有作答紀錄</strong><p>完成幾題練習後，這裡就會留下你的學習軌跡。</p></div>';
 }
 document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>goPage(btn.dataset.page)));
