@@ -99,3 +99,6 @@ footer{margin-bottom:calc(4px + env(safe-area-inset-bottom))}
 .subject-choice-card .subject-card-top .subject-arrow{margin-left:auto}
 .subject-card>strong{display:block;line-height:1.45}
 .subject-card>small{display:block;line-height:1.5;margin-top:4px}
+
+/* 官方題目附圖 */
+.question-image{display:block;width:min(100%,420px);max-height:360px;object-fit:contain;margin:16px auto 22px;border-radius:12px;background:#fff;border:1px solid #e5e9e5;padding:8px}
