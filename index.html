@@ -19,7 +19,7 @@
       <img class="brand-logo" src="icons/app-icon-v2.svg" alt="">
       <span><strong>餐飲丙級</strong><small>學科練習站</small></span>
     </a>
-    <div class="topbar-actions"><button class="update-check-button" id="check-update" type="button">檢查更新</button><button class="install-button" id="install-app" type="button"><span aria-hidden="true">↓</span> 安裝 APP</button></div>
+    <div class="topbar-actions"><button class="install-button" id="install-app" type="button"><span aria-hidden="true">↓</span> 安裝 APP</button></div>
   </header>
 
   <main class="container">
@@ -38,7 +38,6 @@
       </div>
 
       <div class="notice"><span class="notice-icon">i</span><div><strong>目前為網站初版</strong><p>下方題目為原創示範題，並非官方學科題庫。正式題庫匯入與逐題核對完成後，才會標示為官方題目。</p></div></div>
-      <div class="version-check-panel"><div><strong>APP 版本確認</strong><p id="version-status" aria-live="polite">尚未檢查版本，點擊右側按鈕確認。</p></div><button class="version-check-button" id="check-latest-version" type="button">檢查是否為最新版本</button></div>
 
       <div class="section-heading">
         <div><span class="eyebrow">CHOOSE YOUR SUBJECT</span><h2>選擇練習職類</h2></div>
@@ -89,12 +88,44 @@
         <div id="recent-records"></div>
       </div>
     </section>
+
+    <section id="system-page" class="page">
+      <div class="page-intro"><span class="eyebrow">ABOUT THIS APP</span><h1>本系統</h1><p>認識餐飲丙級學科練習站，以及目前版本與更新內容。</p></div>
+      <div class="system-card system-about">
+        <div class="system-brand"><img src="icons/app-icon-v2.svg" alt="餐飲丙級學科練習站圖示"><div><strong>餐飲丙級學科練習站</strong><small>讓證照準備更有方向</small></div></div>
+        <h2>系統介紹</h2>
+        <p>本 APP 是提供餐飲相關丙級技術士學科練習的學習工具，協助使用者依職類熟悉題目、檢視作答結果，並透過學習紀錄掌握練習情況。</p>
+        <h2>主要功能</h2>
+        <ul class="system-feature-list">
+          <li><strong>依職類練習</strong><span>分別進入各職類題目練習。</span></li>
+          <li><strong>多種練習模式</strong><span>單題練習、測驗、錯題複習及收藏題目。</span></li>
+          <li><strong>模擬考</strong><span>提供丙級模擬測驗功能，依題庫與設定組卷。</span></li>
+          <li><strong>學習紀錄</strong><span>查看各職類作答統計、正確率、錯誤率及最近作答題號。</span></li>
+          <li><strong>持續更新</strong><span>透過版本檢查取得新功能與修正。</span></li>
+        </ul>
+      </div>
+      <div class="system-card system-version">
+        <div class="system-version-heading"><div><span class="eyebrow">APP VERSION</span><h2>版本資訊</h2></div><span class="version-pill">v1.3.0</span></div>
+        <p class="system-version-note">目前版本：<strong>v1.3.0</strong></p>
+        <h3>本次更新內容</h3>
+        <ul class="changelog-list">
+          <li><strong>最近作答新增題目位置</strong><span>顯示題目所屬工作項目及該工作項目的第幾題，方便回到題庫查找。</span></li>
+          <li><strong>新增「本系統」頁面</strong><span>集中查看 APP 介紹、主要功能、版本資訊與更新紀錄。</span></li>
+          <li><strong>更新檢查集中管理</strong><span>將檢查更新功能移至本系統頁面。</span></li>
+        </ul>
+        <div class="system-update-control">
+          <div><strong>檢查是否為最新版本</strong><p id="version-status" aria-live="polite">尚未檢查版本，點擊下方按鈕確認。</p></div>
+          <button class="version-check-button" id="check-latest-version" type="button">檢查更新</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <nav class="bottom-nav" aria-label="主要導覽">
     <button class="nav-link bottom-nav-link active" data-page="home" type="button"><span class="bottom-nav-icon">⌂</span><span>首頁</span></button>
     <button class="nav-link bottom-nav-link" data-page="subjects" type="button"><span class="bottom-nav-icon">✎</span><span>題目練習</span></button>
     <button class="nav-link bottom-nav-link" data-page="records" type="button"><span class="bottom-nav-icon">▤</span><span>學習紀錄</span></button>
+    <button class="nav-link bottom-nav-link" data-page="system" type="button"><span class="bottom-nav-icon">ⓘ</span><span>本系統</span></button>
   </nav>
   <div class="update-banner" id="update-banner" role="status" aria-live="polite" hidden>
     <div><strong>發現新版本</strong><small>更新後即可使用最新功能，學習紀錄會保留。</small></div>
@@ -110,7 +141,7 @@
       let waitingWorker = null;
       const banner = document.getElementById("update-banner");
       const updateButton = document.getElementById("apply-update");
-      const checkButton = document.getElementById("check-update");
+      const checkButton = document.getElementById("check-latest-version");
 
       function showUpdate(worker) {
         if (!worker) return;
@@ -162,8 +193,7 @@
           }
         } finally {
           if (manual) {
-            checkButton.disabled = false;
-            checkButton.textContent = "檢查更新";
+            if (checkButton) { checkButton.disabled = false; checkButton.textContent = "檢查更新"; }
           }
         }
       }
@@ -187,12 +217,11 @@
               }
             });
           });
-          checkButton.addEventListener("click", () => checkForUpdates(true));
-          document.getElementById("check-latest-version")?.addEventListener("click", () => checkForUpdates(true));
+          checkButton?.addEventListener("click", () => checkForUpdates(true));
           await checkForUpdates(false);
         } catch (error) {
           console.warn("APP 更新服務啟動失敗：", error);
-          checkButton.addEventListener("click", () => alert("更新服務目前無法啟動，請重新整理網頁後再試。"));
+          checkButton?.addEventListener("click", () => alert("更新服務目前無法啟動，請重新整理網頁後再試。"));
         }
       });
 
