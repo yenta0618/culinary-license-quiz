@@ -6,7 +6,7 @@ const subjects = [
 ];
 
 // 原創示範題：不是官方學科題庫。正式題庫需另行匯入並核對版本。
-const questions = [
+const demoQuestions = [
   {id:"c1",subject:"chinese",q:"處理生食與熟食時，最重要的原則為何？",options:["使用相同砧板以節省時間","分開使用器具，避免交叉污染","先處理熟食再放置室溫","只要清洗刀具即可"],answer:1,explain:"生食與熟食應使用不同的砧板、刀具及容器，並妥善清潔消毒，以降低交叉污染風險。"},
   {id:"c2",subject:"chinese",q:"烹調前清洗蔬菜，較適當的方式為何？",options:["以流動清水充分清洗","長時間浸泡即可","使用清潔劑清洗","只清洗外觀明顯髒污處"],answer:0,explain:"蔬菜應以流動清水充分清洗，並依食材特性處理，不應使用一般清潔劑清洗食物。"},
   {id:"c3",subject:"chinese",q:"刀具使用完畢後，應如何處理？",options:["直接放入抽屜","以抹布擦過即可","清洗、消毒並妥善收納","浸泡在水槽中"],answer:2,explain:"刀具使用後應清洗並依規定消毒，乾燥後妥善收納，避免污染及意外。"},
@@ -21,7 +21,7 @@ const questions = [
   {id:"s3",subject:"service",q:"顧客尚未用餐完畢時，服務人員應如何處理餐盤？",options:["直接收走以加快翻桌","先觀察並適時詢問，不任意打斷","提醒顧客快點用餐","將餐盤移到桌子另一側"],answer:1,explain:"應尊重顧客用餐節奏，適時觀察並在適當時機詢問，避免未經確認就收走餐盤。"}
 ];
 
-const storeKey = "culinaryQuizV1";
+// 中餐與飲料調製使用官方題庫；其餘職類待補正式題庫。\nconst questions = [...demoQuestions.filter(q => !["chinese", "drink"].includes(q.subject)), ...officialQuestionBank];\n\nconst storeKey = "culinaryQuizV1";
 let state = loadState();
 let currentPage = "home";
 let currentMode = "practice";
@@ -111,7 +111,7 @@ function renderQuestion(){
   area.innerHTML=`<article class="quiz-card">
     <div class="quiz-top"><span class="question-tag">${tag} · ${subjectName(q.subject)}</span><span class="question-count">${questionIndex+1} / ${total}</span></div>
     <div class="progress-track"><div class="progress-fill" style="width:${(questionIndex/total)*100}%"></div></div>
-    <h2 class="question-text">${q.q}</h2>
+    <h2 class="question-text">${q.q}</h2>${q.imageData?`<img class="question-image" src="${q.imageData}" alt="官方題目附圖" loading="lazy">`:""}
     <div class="options">${q.options.map((opt,i)=>{let cls="";if(answered&&i===q.answer)cls="correct";else if(answered&&i===selectedAnswer&&i!==q.answer)cls="incorrect";return `<button class="option ${cls}" data-answer="${i}" ${answered?"disabled":""}><span class="option-letter">${"ABCD"[i]}</span><span>${opt}</span></button>`;}).join("")}</div>
     ${answered?`<div class="explanation"><strong>${selectedAnswer===q.answer?"回答正確！":"再記住這個觀念"}</strong>${q.explain}</div>`:""}
     <div class="quiz-actions"><button class="secondary-button ${favorite?"saved":""}" id="favorite-btn">${favorite?"★ 已收藏":"☆ 收藏題目"}</button>${answered?`<button class="primary-button" id="next-btn">${questionIndex===total-1?"查看結果":"下一題 →"}</button>`:"<span class='question-count'>選擇一個答案</span>"}</div>
