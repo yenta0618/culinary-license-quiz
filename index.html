@@ -157,8 +157,7 @@
           return;
         }
         if (manual) {
-          checkButton.disabled = true;
-          checkButton.textContent = "檢查中…";
+          if (checkButton) { checkButton.disabled = true; checkButton.textContent = "檢查中…"; }
           const status = document.getElementById("version-status");
           if (status) status.textContent = "正在向網站確認最新版本…";
         }
