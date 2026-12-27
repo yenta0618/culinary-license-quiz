@@ -1,4 +1,4 @@
-const CACHE_NAME = "culinary-quiz-v12";
+const CACHE_NAME = "culinary-quiz-v13";
 const APP_FILES = ["./","./index.html","./style.css","./script.js","./official-questions.js","./manifest.webmanifest","./icons/app-icon-v2.svg"];
 
 self.addEventListener("install", event => {
