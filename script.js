@@ -57,17 +57,23 @@ function goPage(page){
 }
 
 function renderImageTest(){
-  const ids=["b0192","s0001","s0022","s0023","s0028","s0326","s0327","s0328","s0350","s0351"];
   const target=document.getElementById("image-test-list");
   if(!target)return;
-  const items=ids.map(id=>questions.find(q=>q.id===id)).filter(Boolean);
-  target.innerHTML=items.map((q,index)=>`
+  const imageQuestions=(Array.isArray(officialQuestionBank)?officialQuestionBank:questions)
+    .filter(q=>typeof q.imageData==="string" && q.imageData.startsWith("data:image/"));
+  const subjectOrder={chinese:0,drink:1,baking:2,service:3};
+  imageQuestions.sort((a,b)=>(subjectOrder[a.subject]??99)-(subjectOrder[b.subject]??99) || a.id.localeCompare(b.id));
+  if(!imageQuestions.length){
+    target.innerHTML='<div class="empty-state"><strong>目前沒有讀取到圖片題目</strong><p>請確認題庫已更新，再重新整理 APP。</p></div>';
+    return;
+  }
+  target.innerHTML=imageQuestions.map((q,index)=>`
     <article class="image-test-card">
-      <div class="image-test-card-heading"><span class="image-test-number">圖片 ${index+1} / 10</span><span class="image-test-id">${q.id}</span></div>
+      <div class="image-test-card-heading"><span class="image-test-number">圖片題目 ${index+1} / ${imageQuestions.length}</span><span class="image-test-id">${q.id}</span></div>
+      <p class="image-test-category">${subjectName(q.subject)} · ${q.sourceGroup||"官方題庫"}</p>
       <h2>${q.q}</h2>
-      ${q.imageData?`<img class="question-image image-test-photo" src="${q.imageData}" alt="題目 ${q.id} 官方附圖" loading="eager">`:`<p class="image-test-error">圖片資料未載入</p>`}
+      <img class="question-image image-test-photo" src="${q.imageData}" alt="題目 ${q.id} 官方附圖" loading="eager" onerror="this.insertAdjacentHTML('afterend','<p class=&quot;image-test-error&quot;>圖片載入失敗</p>');this.remove()">
       ${q.options?.some(Boolean)?`<ol class="image-test-options">${q.options.map(option=>`<li>${option||"（此題無文字選項）"}</li>`).join("")}</ol>`:""}
-      <p class="image-test-status">${q.imageData?"已讀取圖片資料":"未找到圖片資料"}</p>
     </article>`).join("");
 }
 
