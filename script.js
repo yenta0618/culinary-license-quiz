@@ -72,12 +72,12 @@ function renderImageTest(){
       <div class="image-test-card-heading"><span class="image-test-number">圖片題目 ${index+1} / ${imageQuestions.length}</span><span class="image-test-id">${q.id}</span></div>
       <p class="image-test-category">${subjectName(q.subject)} · ${q.sourceGroup||"官方題庫"}</p>
       <h2>${q.q}</h2>
-      <img class="question-image image-test-photo" src="${q.imageData}" alt="題目 ${q.id} 官方附圖" loading="eager" onerror="this.insertAdjacentHTML('afterend','<p class=&quot;image-test-error&quot;>圖片載入失敗</p>');this.remove()">
+      <img class="question-image image-test-photo" src="${q.imageData}" alt="題目 ${q.id} 官方附圖" loading="eager" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+      <p class="image-test-error" hidden>圖片載入失敗，請檢查原始題庫圖片資料。</p>
+      ${q.id==="b0192"?'<p class="image-test-hint">本題四個選項均以圖片呈現，請直接比對圖中的 ①～④。</p>':""}
       ${q.options?.some(Boolean)?`<ol class="image-test-options">${q.options.map(option=>`<li>${option||"（此題無文字選項）"}</li>`).join("")}</ol>`:""}
     </article>`).join("");
-}
-
-function renderSubjects(){
+}function renderSubjects(){
   const grid=document.getElementById("subject-choice-grid");
   grid.innerHTML=subjects.map(s=>'<button class="subject-card subject-choice-card" data-subject-choice="'+s.id+'"><span class="subject-card-top"><span class="subject-symbol">'+s.icon+'</span><span class="subject-arrow">進入練習 →</span></span><strong>'+s.name+'</strong><small>'+s.desc+'</small></button>').join("");
   grid.querySelectorAll("[data-subject-choice]").forEach(btn=>btn.addEventListener("click",()=>startForSubject(btn.dataset.subjectChoice)));
