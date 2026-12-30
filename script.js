@@ -2,7 +2,7 @@ const subjects = [
   { id: "chinese", name: "中餐烹調丙級", desc: "食材處理・烹調知識", icon: "鍋" },
   { id: "drink", name: "飲料調製丙級", desc: "飲品知識・調製技巧", icon: "杯" },
   { id: "baking", name: "烘焙食品丙級", desc: "原料特性・烘焙概念", icon: "麥" },
-  { id: "service", name: "餐飲服務相關", desc: "服務流程・衛生安全", icon: "桌" }
+  { id: "service", name: "餐飲服務丙級", desc: "服務流程・衛生安全", icon: "桌" }
 ];
 
 // 原創示範題：不是官方學科題庫。正式題庫需另行匯入並核對版本。
@@ -92,7 +92,7 @@ function beginSession(){
 }
 function renderMockUnavailable(){
   const area=document.getElementById("quiz-area");
-  area.innerHTML='<div class="empty-state mock-unavailable"><strong>80 題模擬考題庫尚未備齊</strong><p>正式比例需要 48 題職類專業題、90006～90009 各 4 題，以及 90010 食品安全衛生及營養 16 題。目前網站仍是少量原創示範題，不能用重複題目湊成 80 題，也不會冒充官方題庫。</p><p>題庫補齊並核對後，這裡就能開始完整 80 題測驗。</p><button class="primary-button" id="back-subject">返回題目練習</button></div>';
+  area.innerHTML='<div class="empty-state mock-unavailable"><strong>80 題模擬考題庫尚未備齊</strong><p>正式比例需要 48 題職類專業題、90006～90009 各 4 題，以及 90010 食品安全衛生及營養 16 題。目前四個職類的專業題庫已匯入，但 90006～90010 共用科目題庫尚未匯入，因此暫時無法依正式比例組成完整 80 題。</p><p>題庫補齊並核對後，這裡就能開始完整 80 題測驗。</p><button class="primary-button" id="back-subject">返回題目練習</button></div>';
   document.getElementById("back-subject").onclick=()=>setMode("practice");
 }
 function renderPractice(){
@@ -114,14 +114,15 @@ function renderQuestion(){
   area.innerHTML=`<article class="quiz-card">
     <div class="quiz-top"><span class="question-tag">${tag} · ${subjectName(q.subject)}</span><span class="question-count">${questionIndex+1} / ${total}</span></div>
     <div class="progress-track"><div class="progress-fill" style="width:${(questionIndex/total)*100}%"></div></div>
-    <h2 class="question-text">${q.q}</h2>${q.imageData?`<img class="question-image" src="${q.imageData}" alt="官方題目附圖" loading="lazy">`:""}
-    <div class="options">${q.options.map((opt,i)=>{let cls="";if(answered&&i===q.answer)cls="correct";else if(answered&&i===selectedAnswer&&i!==q.answer)cls="incorrect";return `<button class="option ${cls}" data-answer="${i}" ${answered?"disabled":""}><span class="option-letter">${"ABCD"[i]}</span><span>${opt}</span></button>`;}).join("")}</div>
+    <h2 class="question-text">${q.q}</h2>${q.imageData?`<img class="question-image" src="${q.imageData}" alt="官方題目附圖" loading="lazy">`:""}${q.imageMissing?`<p class="image-missing-note">本題含有原始附圖或圖片選項，圖片尚未匯入，暫時無法作答，請先略過此題。</p>`:""}
+    <div class="options">${q.imageMissing?"":q.options.map((opt,i)=>{let cls="";if(answered&&i===q.answer)cls="correct";else if(answered&&i===selectedAnswer&&i!==q.answer)cls="incorrect";return `<button class="option ${cls}" data-answer="${i}" ${answered?"disabled":""}><span class="option-letter">${"ABCD"[i]}</span><span>${opt}</span></button>`;}).join("")}</div>
     ${answered?`<div class="explanation"><strong>${selectedAnswer===q.answer?"回答正確！":"再記住這個觀念"}</strong>${q.explain}</div>`:""}
-    <div class="quiz-actions"><button class="secondary-button ${favorite?"saved":""}" id="favorite-btn">${favorite?"★ 已收藏":"☆ 收藏題目"}</button>${answered?`<button class="primary-button" id="next-btn">${questionIndex===total-1?"查看結果":"下一題 →"}</button>`:"<span class='question-count'>選擇一個答案</span>"}</div>
+    <div class="quiz-actions"><button class="secondary-button ${favorite?"saved":""}" id="favorite-btn">${favorite?"★ 已收藏":"☆ 收藏題目"}</button>${q.imageMissing?`<button class="primary-button" id="skip-btn">略過此題 →</button>`:answered?`<button class="primary-button" id="next-btn">${questionIndex===total-1?"查看結果":"下一題 →"}</button>`:"<span class='question-count'>選擇一個答案</span>"}</div>
   </article>`;
   area.querySelectorAll("[data-answer]").forEach(btn=>btn.addEventListener("click",()=>chooseAnswer(Number(btn.dataset.answer))));
   document.getElementById("favorite-btn").onclick=()=>toggleFavorite(q.id);
-  if(answered)document.getElementById("next-btn").onclick=nextQuestion;
+  if(q.imageMissing)document.getElementById("skip-btn").onclick=nextQuestion;
+  else if(answered)document.getElementById("next-btn").onclick=nextQuestion;
 }
 function chooseAnswer(index){
   if(answered)return;
