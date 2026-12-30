@@ -134,3 +134,5 @@ footer{margin-bottom:calc(4px + env(safe-area-inset-bottom))}
 
 /* 手機底部導覽維持單列橫向，不讓圖示與文字上下堆疊 */
 @media(max-width:560px){.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr));padding-left:8px;padding-right:8px}.bottom-nav-link{flex-direction:row;gap:4px;font-size:10px;padding:9px 1px;white-space:nowrap}.bottom-nav-icon{font-size:16px;line-height:1}}
+
+.image-missing-note{margin:12px 0;padding:12px 14px;border:1px solid #e7d8b8;border-radius:9px;background:#fff8ec;color:#87643a;font-size:12px;line-height:1.7}
