@@ -50,10 +50,27 @@ function goPage(page){
   document.querySelectorAll(".nav-link").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
   if(page==="home")renderHome();
   if(page==="records")renderRecords();
+  if(page==="image-test")renderImageTest();
   if(page==="subjects")renderSubjects();
   if(page==="practice")renderPractice();
   window.scrollTo({top:0,behavior:"smooth"});
 }
+
+function renderImageTest(){
+  const ids=["b0192","s0001","s0022","s0023","s0028","s0326","s0327","s0328","s0350","s0351"];
+  const target=document.getElementById("image-test-list");
+  if(!target)return;
+  const items=ids.map(id=>questions.find(q=>q.id===id)).filter(Boolean);
+  target.innerHTML=items.map((q,index)=>`
+    <article class="image-test-card">
+      <div class="image-test-card-heading"><span class="image-test-number">圖片 ${index+1} / 10</span><span class="image-test-id">${q.id}</span></div>
+      <h2>${q.q}</h2>
+      ${q.imageData?`<img class="question-image image-test-photo" src="${q.imageData}" alt="題目 ${q.id} 官方附圖" loading="eager">`:`<p class="image-test-error">圖片資料未載入</p>`}
+      ${q.options?.some(Boolean)?`<ol class="image-test-options">${q.options.map(option=>`<li>${option||"（此題無文字選項）"}</li>`).join("")}</ol>`:""}
+      <p class="image-test-status">${q.imageData?"已讀取圖片資料":"未找到圖片資料"}</p>
+    </article>`).join("");
+}
+
 function renderSubjects(){
   const grid=document.getElementById("subject-choice-grid");
   grid.innerHTML=subjects.map(s=>'<button class="subject-card subject-choice-card" data-subject-choice="'+s.id+'"><span class="subject-card-top"><span class="subject-symbol">'+s.icon+'</span><span class="subject-arrow">進入練習 →</span></span><strong>'+s.name+'</strong><small>'+s.desc+'</small></button>').join("");
