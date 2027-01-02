@@ -2,7 +2,9 @@ const subjects = [
   { id: "chinese", name: "中餐烹調丙級", desc: "食材處理・烹調知識", icon: "鍋" },
   { id: "drink", name: "飲料調製丙級", desc: "飲品知識・調製技巧", icon: "杯" },
   { id: "baking", name: "烘焙食品丙級", desc: "原料特性・烘焙概念", icon: "麥" },
-  { id: "service", name: "餐飲服務丙級", desc: "服務流程・衛生安全", icon: "桌" }
+  { id: "service", name: "餐飲服務丙級", desc: "服務流程・衛生安全", icon: "桌" },
+  { id: "foodcommon", name: "食品共同科目", desc: "食品安全衛生・營養健康", icon: "食" },
+  { id: "jobcommon", name: "職業共同科目", desc: "職安衛・職業倫理・環保節能", icon: "職" }
 ];
 
 // 原創示範題：不是官方學科題庫。正式題庫需另行匯入並核對版本。
@@ -60,8 +62,8 @@ function renderImageTest(){
   const target=document.getElementById("image-test-list");
   if(!target)return;
   const imageQuestions=(Array.isArray(officialQuestionBank)?officialQuestionBank:questions)
-    .filter(q=>typeof q.imageData==="string" && q.imageData.startsWith("data:image/"));
-  const subjectOrder={chinese:0,drink:1,baking:2,service:3};
+    .filter(q=>(typeof q.imageData==="string" && q.imageData.startsWith("data:image/")) || q.imageMissing);
+  const subjectOrder={chinese:0,drink:1,baking:2,service:3,foodcommon:4,jobcommon:5};
   imageQuestions.sort((a,b)=>(subjectOrder[a.subject]??99)-(subjectOrder[b.subject]??99) || a.id.localeCompare(b.id));
   if(!imageQuestions.length){
     target.innerHTML='<div class="empty-state"><strong>目前沒有讀取到圖片題目</strong><p>請確認題庫已更新，再重新整理 APP。</p></div>';
@@ -72,12 +74,12 @@ function renderImageTest(){
       <div class="image-test-card-heading"><span class="image-test-number">圖片題目 ${index+1} / ${imageQuestions.length}</span><span class="image-test-id">${q.id}</span></div>
       <p class="image-test-category">${subjectName(q.subject)} · ${q.sourceGroup||"官方題庫"}</p>
       <h2>${q.q}</h2>
-      <img class="question-image image-test-photo" src="${q.imageData}" alt="題目 ${q.id} 官方附圖" loading="eager" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-      <p class="image-test-error" hidden>圖片載入失敗，請檢查原始題庫圖片資料。</p>
+      ${q.imageData?`<img class="question-image image-test-photo" src="${q.imageData}" alt="題目 ${q.id} 官方附圖" loading="eager" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="image-test-error" hidden>圖片載入失敗，請檢查原始題庫圖片資料。</p>`:'<p class="image-test-error">原始 PDF 含圖片，此題已列入測試區，但圖片檔仍待補入。</p>'}
       ${q.id==="b0192"?'<p class="image-test-hint">本題四個選項均以圖片呈現，請直接比對圖中的 ①～④。</p>':""}
       ${q.options?.some(Boolean)?`<ol class="image-test-options">${q.options.map(option=>`<li>${option||"（此題無文字選項）"}</li>`).join("")}</ol>`:""}
     </article>`).join("");
-}function renderSubjects(){
+}
+function renderSubjects(){
   const grid=document.getElementById("subject-choice-grid");
   grid.innerHTML=subjects.map(s=>'<button class="subject-card subject-choice-card" data-subject-choice="'+s.id+'"><span class="subject-card-top"><span class="subject-symbol">'+s.icon+'</span><span class="subject-arrow">進入練習 →</span></span><strong>'+s.name+'</strong><small>'+s.desc+'</small></button>').join("");
   grid.querySelectorAll("[data-subject-choice]").forEach(btn=>btn.addEventListener("click",()=>startForSubject(btn.dataset.subjectChoice)));
